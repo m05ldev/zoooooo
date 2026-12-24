@@ -155,7 +155,8 @@ const LOGO_BROADCASTS = [
   '📢 广播：投喂请使用园区指定食物，谢谢配合。',
 ];
 
-/* 全局工具：动物数据展平 + 查找 */
+/* 全局工具：动物数据展平 + 查找（id 直接赋在原始数据对象上，render 与查找共用） */
+let _seq = 0;
+ZONES.forEach(z => z.animals.forEach(a => { a.id = 'a' + (_seq++); }));
 const ALL_ANIMALS = ZONES.flatMap(z => z.animals.map(a => ({ ...a, zone: z.id, zoneName: z.name, zoneColor: z.color })));
 function findAnimal(id) { return ALL_ANIMALS.find(a => a.id === id); }
-ALL_ANIMALS.forEach((a, i) => { a.id = 'a' + i; });

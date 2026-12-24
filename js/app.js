@@ -48,12 +48,14 @@
     $$('.card').forEach(card => {
       card.addEventListener('click', () => {
         const id = card.dataset.id;
+        const animal = findAnimal(id);
+        if (!animal) return;               // 数据缺失时静默跳过，不炸整条处理链
         // 弹跳反馈
         card.classList.remove('bounce');
         void card.offsetWidth;
         card.classList.add('bounce');
         // 彩蛋：猫咪
-        if (findAnimal(id).en === 'Cat') Eggs.onCatClick();
+        if (animal.en === 'Cat') Eggs.onCatClick();
         // 彩蛋：连点 10 次解锁
         const unlocked = Eggs.onAnimalClick(id);
         openModal(id, unlocked);
