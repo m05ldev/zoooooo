@@ -11,10 +11,24 @@ const States = {
   start() {
     if (this.timer) return;
     ALL_ANIMALS.forEach(a => { this.map[a.id] = this.random(a.id); });
+    this.syncCards();          // 初始状态立即回写卡片，与徽章/动画一致
     this.timer = setInterval(() => this.tick(), 10000);
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) { clearInterval(this.timer); this.timer = null; }
       else if (!this.timer) this.start();
+    });
+  },
+  /* 把 map 里的状态回写到卡片（data-state + 徽章图标），供初始化和 tick 共用 */
+  syncCards() {
+    ALL_ANIMALS.forEach(a => {
+      const s = this.map[a.id];
+      if (!s) return;
+      const card = document.querySelector(`.card[data-id="${a.id}"]`);
+      if (card) {
+        card.dataset.state = s.id;
+        const badge = card.querySelector('.card-state');
+        if (badge) badge.textContent = s.icon;
+      }
     });
   },
   random(id) {

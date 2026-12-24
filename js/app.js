@@ -56,49 +56,49 @@
         card.classList.add('bounce');
         // 彩蛋：猫咪
         if (animal.en === 'Cat') Eggs.onCatClick();
-        // 彩蛋：连点 10 次解锁
-        const unlocked = Eggs.onAnimalClick(id);
-        openModal(id, unlocked);
+        // 彩蛋：连点 10 次解锁（刷新后已解锁的从 localStorage 恢复）
+        const unlocked = Eggs.onAnimalClick(id) || Eggs.seen('secret.' + id);
+        openModal(id, unlocked, card);
       });
     });
   }
 
-  /* ---------- 导航过滤 ---------- */
+  /* ---------- 统一过滤：导航区域 + 搜索查询叠加生效，互不覆盖 ---------- */
+  let activeZone = 'all';
+
+  function applyFilters() {
+    const q = $('#search').value.trim().toLowerCase();
+    $$('.zone').forEach(sec => {
+      const zoneOk = activeZone === 'all' || sec.dataset.zone === activeZone;
+      sec.style.display = zoneOk ? '' : 'none';
+    });
+    $$('.card').forEach(card => {
+      const a = findAnimal(card.dataset.id);
+      if (!a) return;
+      const hit = !q || a.n.toLowerCase().includes(q) || a.en.toLowerCase().includes(q);
+      card.classList.toggle('hit', !!q && hit);
+      card.classList.toggle('dimmed', !!q && !hit);
+    });
+  }
+
   function bindNav() {
     $$('.nav-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         $$('.nav-btn').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
-        const zone = btn.dataset.zone;
-        $$('.zone').forEach(sec => {
-          const show = zone === 'all' || sec.dataset.zone === zone;
-          sec.style.display = show ? '' : 'none';
-        });
-        if (zone !== 'all') {
-          const target = $(`.zone[data-zone="${zone}"]`);
+        activeZone = btn.dataset.zone;
+        applyFilters();
+        if (activeZone !== 'all') {
+          const target = $(`.zone[data-zone="${activeZone}"]`);
           if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
       });
     });
   }
 
-  /* ---------- 搜索 ---------- */
   function bindSearch() {
     const input = $('#search');
-    input.addEventListener('input', () => {
-      const q = input.value.trim().toLowerCase();
-      $$('.card').forEach(card => {
-        const a = findAnimal(card.dataset.id);
-        const hit = !q || a.n.toLowerCase().includes(q) || a.en.toLowerCase().includes(q);
-        card.classList.toggle('hit', !!q && hit);
-        card.classList.toggle('dimmed', !!q && !hit);
-      });
-      // 命中时把所在区域展开
-      $$('.zone').forEach(sec => {
-        const hasHit = sec.querySelector('.card.hit');
-        sec.style.display = (!q || hasHit) ? '' : 'none';
-      });
-    });
+    input.addEventListener('input', () => applyFilters());
     // 回车滚到第一只命中
     input.addEventListener('keydown', e => {
       if (e.key === 'Enter') {
@@ -112,7 +112,7 @@
   function bindRandom() {
     $('#btnRandom').addEventListener('click', () => {
       const a = ALL_ANIMALS[Math.floor(Math.random() * ALL_ANIMALS.length)];
-      openModal(a.id);
+      openModal(a.id, Eggs.seen('secret.' + a.id), $('#btnRandom'));
       const card = $(`.card[data-id="${a.id}"]`);
       if (card) {
         card.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -125,11 +125,13 @@
 
   /* ---------- 档案弹层 ---------- */
   let currentAnimal = null;
+  let triggerEl = null;      // 打开前的焦点元素，关闭后归还
 
-  function openModal(id, unlocked) {
+  function openModal(id, unlocked, trigger) {
     const a = findAnimal(id);
     if (!a) return;
     currentAnimal = a;
+    triggerEl = trigger || null;
 
     $('#mEmoji').textContent = a.e;
     $('#mName').textContent = a.n;
@@ -141,7 +143,7 @@
     $('#mPersonality').innerHTML = '<strong>性 格</strong>' + esc(a.p);
     $('#mHabit').innerHTML = '<strong>习 性</strong>' + esc(a.h);
 
-    // 趣味介绍（解锁彩蛋后追加隐藏段）
+    // 趣味介绍：已解锁（本次或 localStorage 持久化）则显示隐藏段
     let fact = a.fact;
     if (unlocked) fact += '<br><em style="color:#b8860b">✨ 隐藏档案：它其实偷偷记着每一个来看它的人，只是从来不说。</em>';
     $('#mFact').innerHTML = '<strong>园 方 备 注</strong>' + fact;
@@ -161,11 +163,18 @@
 
     $('#modalMask').hidden = false;
     document.body.style.overflow = 'hidden';
+    // 焦点管理：打开后焦点进入弹窗
+    const modal = $('#modal');
+    modal.setAttribute('tabindex', '-1');
+    modal.focus({ preventScroll: true });
   }
 
   function closeModal() {
     $('#modalMask').hidden = true;
     document.body.style.overflow = '';
+    // 焦点归还原触发元素
+    if (triggerEl && document.contains(triggerEl)) triggerEl.focus({ preventScroll: true });
+    else $('#btnRandom').focus({ preventScroll: true });
   }
 
   function bindModal() {

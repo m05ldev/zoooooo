@@ -171,6 +171,11 @@ body {
 }
 .toast.show { transform: translateX(-50%) translateY(0); }
 
+/* 手机端：顶栏两行占高，toast 移到底部避免遮挡 logo/导航 */
+@media (max-width: 760px) {
+  .toast { top: auto; bottom: 24px; }
+}
+
 /* ---------- 底部 ---------- */
 .bottom {
   max-width: 1060px;
@@ -209,6 +214,7 @@ body {
   box-shadow: 0 20px 60px rgba(0, 0, 0, .25);
   animation: pop .25s cubic-bezier(.2, .9, .3, 1.2);
 }
+.modal:focus { outline: none; }
 @keyframes pop {
   from { transform: scale(.9) translateY(14px); opacity: 0; }
   to { transform: scale(1) translateY(0); opacity: 1; }
