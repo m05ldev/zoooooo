@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZOOOOOO · Cyber Zoo</title>
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/animals.css">
+<link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+
+<!-- ===== 顶部 ===== -->
+<header class="top">
+  <a class="logo" href="#" id="logo" title="点我试试">
+    <span class="logo-mark">🐾</span>
+    <span class="logo-text">ZOO<span class="logo-o">OOOO</span></span>
+  </a>
+  <nav class="nav" id="nav">
+    <button class="nav-btn active" data-zone="all">全部</button>
+    <button class="nav-btn" data-zone="forest">🌲 森林</button>
+    <button class="nav-btn" data-zone="ocean">🌊 海洋</button>
+    <button class="nav-btn" data-zone="savannah">🌤️ 草原</button>
+    <button class="nav-btn" data-zone="pet">🏡 萌宠</button>
+    <button class="nav-btn" data-zone="mystery">🔬 神秘</button>
+  </nav>
+  <div class="tools">
+    <input type="search" id="search" placeholder="搜动物…" autocomplete="off">
+    <button class="btn-random" id="btnRandom" title="随机看一只">🎲</button>
+    <button class="btn-motion" id="btnMotion" title="动画开关">✨</button>
+  </div>
+</header>
+
+<!-- ===== 欢迎区 ===== -->
+<section class="welcome">
+  <p class="welcome-en">CYBER ZOO · A TINY WORLD OF ANIMALS</p>
+  <p class="welcome-broadcast" id="broadcast">📢 园区广播加载中…</p>
+  <p class="welcome-meta">
+    <span id="statAnimals">0</span> 只动物
+    <span class="sep">·</span>
+    <span id="statVisitors">0</span> 位今日访客
+    <span class="sep">·</span>
+    <span id="clock"></span>
+  </p>
+</section>
+
+<!-- ===== 公告 toast ===== -->
+<div class="toast" id="toast"></div>
+
+<!-- ===== 区域主体 ===== -->
+<main id="zoo"></main>
+
+<!-- ===== 底部 ===== -->
+<footer class="bottom">
+  <p class="bottom-tag" id="bottomTag">Made with 🐾 and curiosity.</p>
+  <p class="bottom-stats" id="bottomStats"></p>
+  <p class="bottom-copy">© 2026 ZOOOOOO · zoooooo.cv</p>
+</footer>
+
+<!-- ===== 动物档案弹层 ===== -->
+<div class="modal-mask" id="modalMask" hidden>
+  <div class="modal" id="modal" role="dialog" aria-modal="true">
+    <button class="modal-close" id="modalClose" aria-label="关闭">✕</button>
+    <div class="modal-head">
+      <span class="modal-emoji" id="mEmoji">🐾</span>
+      <div>
+        <h2 id="mName">动物</h2>
+        <p class="modal-en" id="mEn"></p>
+      </div>
+      <span class="modal-state" id="mState">😴 睡觉</span>
+    </div>
+    <div class="modal-zone" id="mZone"></div>
+    <p class="modal-personality" id="mPersonality"></p>
+    <p class="modal-habit" id="mHabit"></p>
+    <p class="modal-fact" id="mFact"></p>
+    <div class="modal-feed">
+      <p class="modal-feed-label">投喂它（选它喜欢的试试）：</p>
+      <div class="food-row" id="foodRow"></div>
+      <p class="feed-result" id="feedResult"></p>
+    </div>
+    <button class="btn-pet" id="btnPet">🤚 摸摸它</button>
+  </div>
+</div>
+
+<script src="js/animals.js"></script>
+<script src="js/events.js"></script>
+<script src="js/interactions.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

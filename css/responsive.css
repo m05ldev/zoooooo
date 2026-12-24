@@ -1,0 +1,69 @@
+/* ============================================================
+   ZOOOOOO · responsive.css — 移动端适配
+   ============================================================ */
+
+@media (max-width: 760px) {
+  .top {
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 10px 14px;
+  }
+  .logo { order: 1; }
+  .tools { order: 2; margin-left: auto; }
+  .tools input { width: 96px; padding: 7px 10px; font-size: 12px; }
+  .nav {
+    order: 3;
+    width: 100%;
+    padding-bottom: 4px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .nav-btn { padding: 8px 12px; font-size: 13px; }
+
+  .welcome { margin-top: 18px; padding: 0 16px; }
+  .welcome-broadcast { font-size: 14px; }
+  .welcome-meta { font-size: 12px; }
+  .welcome-meta .sep { margin: 0 5px; }
+
+  main { padding: 12px 14px 0; }
+
+  .zone { margin-top: 26px; }
+  .zone-desc { display: none; }        /* 手机上省空间 */
+  .zone-body { padding: 12px; }
+
+  .cards {
+    grid-template-columns: repeat(2, 1fr);   /* 两列卡片 */
+    gap: 10px;
+  }
+  .card { padding: 12px 6px 10px; }
+  .card-icon { font-size: 40px; }
+
+  .bottom { margin-top: 34px; padding: 20px 16px 28px; }
+
+  /* 档案弹层 → 底部抽屉 */
+  .modal-mask {
+    align-items: flex-end;
+    padding: 0;
+  }
+  .modal {
+    width: 100%;
+    max-width: 100%;
+    max-height: 82vh;
+    border-radius: 22px 22px 0 0;
+    animation: sheetUp .3s cubic-bezier(.2, .9, .3, 1.05);
+  }
+  @keyframes sheetUp {
+    from { transform: translateY(60%); opacity: .6; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+  .modal-head { padding-right: 40px; }
+  .modal-emoji { font-size: 44px; }
+  .modal-state { font-size: 12px; padding: 4px 10px; }
+  .food-btn { min-width: 52px; }
+}
+
+/* 超小屏兜底 */
+@media (max-width: 360px) {
+  .cards { gap: 8px; }
+  .card-icon { font-size: 34px; }
+  .card-name { font-size: 13px; }
+}
