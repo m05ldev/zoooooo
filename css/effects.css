@@ -1,0 +1,72 @@
+/* ============================================================
+   ZOOOOOO · Living Zoo — effects.css CSS 效果层
+   光斑 / 落叶 / 雨（纯 CSS 生成，不占 JS 帧循环）
+   ============================================================ */
+
+/* 光斑：缓慢漂移的暖色光晕 */
+.glow {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 244, 200, .5), rgba(255, 244, 200, 0) 70%);
+  animation: drift 18s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+.glow.g1 { width: 34%; height: 46%; left: 4%; top: -8%; animation-duration: 21s; }
+.glow.g2 { width: 26%; height: 38%; left: 58%; top: -12%; animation-duration: 27s; animation-delay: -9s; }
+.glow.g3 { width: 18%; height: 26%; left: 38%; top: 2%; animation-duration: 16s; animation-delay: -4s; opacity: .7; }
+@keyframes drift {
+  from { transform: translate(0, 0) scale(1); opacity: .55; }
+  to { transform: translate(6%, 10%) scale(1.15); opacity: .8; }
+}
+
+/* 落叶：八片叶子各自飘 */
+.leaf {
+  position: absolute;
+  top: -6%;
+  font-size: 15px;
+  opacity: 0;
+  animation-name: fall;
+  animation-timing-function: ease-in;
+  animation-iteration-count: infinite;
+  pointer-events: none;
+}
+@keyframes fall {
+  0% { transform: translate(0, -5%) rotate(0deg); opacity: 0; }
+  8% { opacity: .9; }
+  50% { transform: translate(var(--sway, 40px), 50vh) rotate(200deg); }
+  92% { opacity: .9; }
+  100% { transform: translate(calc(var(--sway, 40px) * -0.6), 108%) rotate(380deg); opacity: 0; }
+}
+
+/* 雨：细线雨丝（阴天/雨天启用） */
+.rain-drop {
+  position: absolute;
+  top: -10%;
+  width: 1.5px;
+  height: 9%;
+  background: linear-gradient(rgba(160, 190, 210, 0), rgba(160, 190, 210, .55));
+  border-radius: 2px;
+  animation: rain-fall linear infinite;
+  pointer-events: none;
+}
+@keyframes rain-fall {
+  from { transform: translateY(-10%); }
+  to { transform: translateY(1150%); }
+}
+
+/* 水面波光（溪流反光） */
+.ripple {
+  position: absolute;
+  border: 1.5px solid rgba(255, 255, 255, .5);
+  border-radius: 50%;
+  animation: ripple-out 3.2s ease-out infinite;
+  pointer-events: none;
+}
+@keyframes ripple-out {
+  from { transform: scale(.2); opacity: .8; }
+  to { transform: scale(1.6); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glow, .leaf, .rain-drop, .ripple { animation: none; opacity: .35; }
+}

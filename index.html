@@ -3,89 +3,130 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ZOOOOOO · Cyber Zoo</title>
+<title>ZOOOOOO · Living Zoo</title>
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-<link rel="stylesheet" href="css/style.css">
-<link rel="stylesheet" href="css/animals.css">
-<link rel="stylesheet" href="css/responsive.css">
+<link rel="stylesheet" href="css/scene.css">
+<link rel="stylesheet" href="css/effects.css">
 </head>
 <body>
 
-<!-- ===== 顶部 ===== -->
-<header class="top">
-  <a class="logo" href="#" id="logo" title="点我试试">
-    <span class="logo-mark">🐾</span>
-    <span class="logo-text">ZOO<span class="logo-o">OOOO</span></span>
-  </a>
-  <nav class="nav" id="nav">
-    <button class="nav-btn active" data-zone="all">全部</button>
-    <button class="nav-btn" data-zone="forest">🌲 森林</button>
-    <button class="nav-btn" data-zone="ocean">🌊 海洋</button>
-    <button class="nav-btn" data-zone="savannah">🌤️ 草原</button>
-    <button class="nav-btn" data-zone="pet">🏡 萌宠</button>
-    <button class="nav-btn" data-zone="mystery">🔬 神秘</button>
-  </nav>
-  <div class="tools">
-    <input type="search" id="search" placeholder="搜动物…" autocomplete="off">
-    <button class="btn-random" id="btnRandom" title="随机看一只">🎲</button>
-    <button class="btn-motion" id="btnMotion" title="动画开关">✨</button>
-  </div>
-</header>
+<div class="stage-wrap">
+  <!-- 场景舞台：viewBox 1200x700 逻辑坐标 -->
+  <div class="stage" id="stage">
 
-<!-- ===== 欢迎区 ===== -->
-<section class="welcome">
-  <p class="welcome-en">CYBER ZOO · A TINY WORLD OF ANIMALS</p>
-  <p class="welcome-broadcast" id="broadcast">📢 园区广播加载中…</p>
-  <p class="welcome-meta">
-    <span id="statAnimals">0</span> 只动物
-    <span class="sep">·</span>
-    <span id="statVisitors">0</span> 位今日访客
-    <span class="sep">·</span>
-    <span id="clock"></span>
-  </p>
-</section>
+    <!-- 背景层：天空 / 远山 / 地面 -->
+    <svg class="layer-bg" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#cfe8d8"/>
+          <stop offset=".55" stop-color="#e8f2e4"/>
+          <stop offset="1" stop-color="#f2ecd9"/>
+        </linearGradient>
+        <linearGradient id="ground" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#9cc47f"/>
+          <stop offset=".45" stop-color="#7fb069"/>
+          <stop offset="1" stop-color="#5e8f52"/>
+        </linearGradient>
+        <linearGradient id="hillFar" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#b7d4b0"/>
+          <stop offset="1" stop-color="#9cbf97"/>
+        </linearGradient>
+      </defs>
+      <rect width="1200" height="700" fill="url(#sky)"/>
+      <!-- 远山两层 -->
+      <path d="M0 340 Q150 250 320 330 Q480 240 660 320 Q840 250 1000 330 Q1100 290 1200 350 L1200 700 L0 700 Z" fill="url(#hillFar)" opacity=".8"/>
+      <path d="M0 420 Q200 340 420 410 Q640 330 860 400 Q1040 350 1200 420 L1200 700 L0 700 Z" fill="#a8c9a0" opacity=".55"/>
+      <!-- 地面 -->
+      <path d="M0 460 Q300 430 600 455 Q900 480 1200 450 L1200 700 L0 700 Z" fill="url(#ground)"/>
+      <!-- 地面纹理斑块 -->
+      <g fill="#6da35c" opacity=".25">
+        <ellipse cx="180" cy="560" rx="130" ry="26"/>
+        <ellipse cx="520" cy="620" rx="180" ry="30"/>
+        <ellipse cx="980" cy="540" rx="120" ry="22"/>
+      </g>
+      <!-- 中景小树 -->
+      <g opacity=".9">
+        <g transform="translate(120 380)"><rect x="-6" y="0" width="12" height="70" rx="5" fill="#7a5a3a"/><circle cx="0" cy="-18" r="42" fill="#4e8a4a"/><circle cx="-26" cy="6" r="30" fill="#5da05c"/><circle cx="28" cy="2" r="32" fill="#578a52"/></g>
+        <g transform="translate(1080 360)"><rect x="-6" y="0" width="12" height="80" rx="5" fill="#7a5a3a"/><circle cx="0" cy="-20" r="46" fill="#4e8a4a"/><circle cx="-30" cy="4" r="32" fill="#5da05c"/><circle cx="32" cy="0" r="34" fill="#578a52"/></g>
+        <g transform="translate(760 420) scale(.8)"><rect x="-5" y="0" width="10" height="60" rx="4" fill="#7a5a3a"/><circle cx="0" cy="-14" r="34" fill="#558a50"/></g>
+      </g>
+    </svg>
 
-<!-- ===== 公告 toast ===== -->
-<div class="toast" id="toast"></div>
+    <!-- 动物层：emoji 绝对定位 -->
+    <div class="layer-animals" id="animalLayer"></div>
 
-<!-- ===== 区域主体 ===== -->
-<main id="zoo"></main>
+    <!-- 前景层：大树 / 树洞 / 草丛 / 石头（遮挡躲藏的动物） -->
+    <svg class="layer-fg" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <!-- 大树（带树洞，狐狸躲藏点） -->
+      <g id="bigTree">
+        <ellipse cx="560" cy="668" rx="90" ry="16" fill="#3e5c38" opacity=".3"/>
+        <path d="M528 660 L536 300 Q540 240 560 240 Q580 240 584 300 L592 660 Z" fill="#6b4a2e"/>
+        <path d="M536 300 Q500 210 470 150 Q540 120 560 130 Q580 120 650 150 Q620 210 584 300 Z" fill="#4e8a4a"/>
+        <circle cx="470" cy="150" r="55" fill="#578a52"/>
+        <circle cx="650" cy="150" r="58" fill="#4e8a4a"/>
+        <circle cx="560" cy="110" r="62" fill="#63a05c"/>
+        <!-- 树洞：躲藏点 -->
+        <ellipse cx="560" cy="430" rx="26" ry="34" fill="#3a2415"/>
+        <ellipse cx="560" cy="424" rx="20" ry="26" fill="#241407"/>
+      </g>
+      <!-- 石头（休息点） -->
+      <g id="rock">
+        <ellipse cx="950" cy="560" rx="70" ry="14" fill="#3e5c38" opacity=".25"/>
+        <path d="M890 552 Q900 480 950 472 Q1000 478 1010 550 Q1004 566 950 568 Q896 566 890 552 Z" fill="#9a8f80"/>
+        <path d="M905 540 Q935 500 968 496 Q950 520 940 544 Z" fill="#b3a893"/>
+      </g>
+      <!-- 水源小溪（饮水点） -->
+      <g id="stream">
+        <path d="M700 640 Q820 600 900 620 Q1010 640 1100 610 L1140 700 L660 700 Z" fill="#7fb3c9" opacity=".85"/>
+        <path d="M700 640 Q820 600 900 620 Q1010 640 1100 610" fill="none" stroke="#a8d4e5" stroke-width="6" stroke-linecap="round" opacity=".8"/>
+      </g>
+      <!-- 果树（食物点） -->
+      <g id="fruitTree">
+        <ellipse cx="300" cy="640" rx="60" ry="12" fill="#3e5c38" opacity=".25"/>
+        <rect x="288" y="470" width="24" height="170" rx="10" fill="#7a5a3a"/>
+        <circle cx="300" cy="430" r="66" fill="#4e8a4a"/>
+        <circle cx="262" cy="452" r="42" fill="#5da05c"/>
+        <circle cx="340" cy="450" r="44" fill="#578a52"/>
+        <circle cx="300" cy="392" r="12" fill="#d9534f"/>
+        <circle cx="272" cy="420" r="11" fill="#e06b5e"/>
+        <circle cx="330" cy="398" r="11" fill="#d9534f"/>
+        <circle cx="312" cy="448" r="10" fill="#e8857f"/>
+      </g>
+      <!-- 前景草丛（遮挡层） -->
+      <g fill="#4f8a48">
+        <path d="M60 700 Q90 600 120 700 Z"/><path d="M100 700 Q140 620 180 700 Z"/>
+        <path d="M420 700 Q450 610 480 700 Z"/><path d="M470 700 Q510 630 550 700 Z"/>
+        <path d="M820 700 Q860 600 900 700 Z"/><path d="M880 700 Q920 620 960 700 Z"/>
+        <path d="M1040 700 Q1080 610 1120 700 Z"/>
+      </g>
+      <g fill="#5da05c" opacity=".85">
+        <path d="M70 700 Q95 640 120 700 Z"/><path d="M440 700 Q465 650 490 700 Z"/>
+        <path d="M840 700 Q865 640 890 700 Z"/><path d="M1060 700 Q1085 650 1110 700 Z"/>
+      </g>
+    </svg>
 
-<!-- ===== 底部 ===== -->
-<footer class="bottom">
-  <p class="bottom-tag" id="bottomTag">Made with 🐾 and curiosity.</p>
-  <p class="bottom-stats" id="bottomStats"></p>
-  <p class="bottom-copy">© 2026 ZOOOOOO · zoooooo.cv</p>
-</footer>
+    <!-- CSS 效果层：光斑 / 落叶 / 雨 -->
+    <div class="fx-layer" id="fxLayer" aria-hidden="true"></div>
 
-<!-- ===== 动物档案弹层 ===== -->
-<div class="modal-mask" id="modalMask" hidden>
-  <div class="modal" id="modal" role="dialog" aria-modal="true">
-    <button class="modal-close" id="modalClose" aria-label="关闭">✕</button>
-    <div class="modal-head">
-      <span class="modal-emoji" id="mEmoji">🐾</span>
-      <div>
-        <h2 id="mName">动物</h2>
-        <p class="modal-en" id="mEn"></p>
-      </div>
-      <span class="modal-state" id="mState">😴 睡觉</span>
+    <!-- 顶部信息条 -->
+    <div class="hud">
+      <span class="hud-title">🌲 森林区 · Living Zoo</span>
+      <span class="hud-time" id="hudTime">--:--</span>
+      <span class="hud-weather" id="hudWeather">☀️</span>
     </div>
-    <div class="modal-zone" id="mZone"></div>
-    <p class="modal-personality" id="mPersonality"></p>
-    <p class="modal-habit" id="mHabit"></p>
-    <p class="modal-fact" id="mFact"></p>
-    <div class="modal-feed">
-      <p class="modal-feed-label">投喂它（选它喜欢的试试）：</p>
-      <div class="food-row" id="foodRow"></div>
-      <p class="feed-result" id="feedResult"></p>
-    </div>
-    <button class="btn-pet" id="btnPet">🤚 摸摸它</button>
+
+    <!-- 公告条 -->
+    <div class="announce" id="announce"></div>
   </div>
 </div>
 
+<footer class="foot">The zoo doesn't wait for you. · zoooooo.cv</footer>
+
+<script src="js/world.js"></script>
 <script src="js/animals.js"></script>
-<script src="js/events.js"></script>
-<script src="js/interactions.js"></script>
+<script src="js/behavior.js"></script>
+<script src="js/render.js"></script>
+<script src="js/persistence.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

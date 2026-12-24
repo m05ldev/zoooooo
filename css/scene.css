@@ -1,0 +1,140 @@
+/* ============================================================
+   ZOOOOOO · Living Zoo — scene.css 环境层
+   舞台 1200x700 逻辑坐标，响应式映射
+   ============================================================ */
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  background: #2b3a2e;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.stage-wrap {
+  width: min(1100px, 100%);
+}
+
+/* 舞台：16:10 比例容器，三层绝对定位 */
+.stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 12 / 7;
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, .45);
+  background: #cfe8d8;
+}
+
+.layer-bg, .layer-fg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.layer-bg { z-index: 1; }
+.layer-fg { z-index: 3; }          /* 前景遮挡层：躲藏的动物沉到它下面 */
+.layer-animals { position: absolute; inset: 0; z-index: 2; }
+.fx-layer { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
+
+/* ---------- 动物 emoji 层 ---------- */
+.critter {
+  position: absolute;
+  left: 0; top: 0;
+  font-size: clamp(26px, 4.2vw, 44px);
+  line-height: 1;
+  filter: drop-shadow(0 4px 5px rgba(20, 40, 20, .35));
+  transition: transform .5s linear, opacity .8s ease;
+  will-change: transform;
+  pointer-events: auto;
+  cursor: pointer;
+  z-index: 2;
+}
+/* 行走步态：轻微上下颠 */
+.critter.walking { animation: trot .55s ease-in-out infinite; }
+@keyframes trot {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -7%; }
+}
+/* 停留嗅闻 */
+.critter.sniffing { animation: sniff 1.6s ease-in-out infinite; }
+@keyframes sniff {
+  0%, 100% { rotate: 0deg; }
+  30% { rotate: -8deg translateY(-4%); }
+  60% { rotate: 5deg; }
+}
+/* 朝向：scaleX 翻转（配合 translate 移动） */
+.critter.face-left { scale: -1 1; }
+
+/* 躲藏：沉到前景层之下，贴着树洞位置半透明 */
+.critter.hidden-crit {
+  z-index: 0;
+  opacity: .55;
+  filter: drop-shadow(0 2px 2px rgba(20, 40, 20, .2));
+  pointer-events: none;
+}
+.critter.hidden-crit .crit-emoji { transform: scale(.82); }
+
+/* ---------- HUD ---------- */
+.hud {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 16px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #33452e;
+  background: linear-gradient(rgba(255,255,255,.55), rgba(255,255,255,0));
+  pointer-events: none;
+}
+.hud-time { margin-left: auto; font-variant-numeric: tabular-nums; }
+.hud-weather { font-size: 16px; }
+
+/* ---------- 公告 ---------- */
+.announce {
+  position: absolute;
+  left: 50%;
+  bottom: 18px;
+  transform: translateX(-50%) translateY(130%);
+  z-index: 6;
+  max-width: min(88%, 520px);
+  background: rgba(38, 50, 36, .88);
+  color: #f2f7ea;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.55;
+  border-radius: 12px;
+  padding: 10px 16px;
+  transition: transform .45s cubic-bezier(.2, .9, .3, 1.15);
+  pointer-events: none;
+}
+.announce.show { transform: translateX(-50%) translateY(0); }
+
+.foot {
+  margin-top: 14px;
+  color: #cfe0c8;
+  font-size: 12px;
+  letter-spacing: 1px;
+  opacity: .8;
+  text-align: center;
+}
+
+/* ---------- 移动端 ---------- */
+@media (max-width: 760px) {
+  body { padding: 10px; }
+  .hud { font-size: 11px; gap: 8px; padding: 8px 10px; }
+  .announce { bottom: 12px; font-size: 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .critter, .announce { transition-duration: .01ms; }
+  .critter.walking, .critter.sniffing { animation: none; }
+}
